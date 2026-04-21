@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Жаа Атуу Турнири - Журнал</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+
+        .journal-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 4px 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+        }
+
+        .btn {
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-success {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+        }
+
+        .category-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .cat-A { background: #fee2e2; color: #991b1b; }
+        .cat-B { background: #fef3c7; color: #92400e; }
+        .cat-C { background: #d1fae5; color: #065f46; }
+        .cat-D { background: #dbeafe; color: #1e40af; }
+    </style>
+</head>
+<body>
+
+<div class="journal-container">
+    <header class="mb-8 text-center sm:text-left">
+        <h1 class="text-3xl font-bold text-gray-900">🎯 Жаа Атуу Турнири</h1>
+        <p class="text-gray-500">Санариптик упай эсептөө журналы</p>
+    </header>
+
+    <!-- Оюнчу кошуу формасы -->
+    <div class="bg-white p-6 rounded-xl shadow-sm mb-8">
+        <h2 class="text-xl font-semibold mb-4">Жаңы оюнчу кошуу</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Аты</label>
+                <input type="text" id="playerName" placeholder="Мисалы: Алмаз" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Категория</label>
+                <select id="playerCategory" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button onclick="addPlayer()" class="btn btn-primary w-full">Кошуу</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Башкаруу баскычтары -->
+    <div class="flex flex-wrap gap-4 mb-4 justify-between items-center">
+        <h2 class="text-xl font-semibold">Турнирдик таблица</h2>
+        <div class="flex gap-2">
+            <button onclick="saveScores()" class="btn btn-success text-sm">Упайларды сактоо</button>
+            <button onclick="nextRound()" class="btn btn-primary text-sm">Кийинки раунд</button>
+            <button onclick="resetData()" class="bg-red-100 text-red-600 px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-200">Тазалоо</button>
+        </div>
+    </div>
+
+    <!-- Журнал таблицасы -->
+    <div class="table-container">
+        <table id="journalTable">
+            <thead>
+                <tr id="tableHeader">
+                    <th>Рейтинг</th>
+                    <th>Аты</th>
+                    <th>Категория</th>
+                    <!-- Раунддар бул жерге кошулат -->
+                    <th class="bg-gray-100 font-bold">Жалпы упай</th>
+                </tr>
+            </thead>
+            <tbody id="playerList">
+                <!-- Оюнчулар бул жерге кошулат -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4 text-sm text-gray-500 italic">
+        * Упайлар 0дон 36га чейинки диапазондо кабыл алынат. Сактоо баскычын басууну унутпаңыз.
+    </div>
+</div>
+
+<script>
+    let players = JSON.parse(localStorage.getItem('archery_players')) || [];
+    let currentRound = parseInt(localStorage.getItem('archery_round')) || 1;
+
+    // Маалыматтарды жүктөө
+    function init() {
+        renderTable();
+    }
+
+    // Оюнчу кошуу
+    function addPlayer() {
+        const nameInput = document.getElementById('playerName');
+        const catInput = document.getElementById('playerCategory');
+
+        if (!nameInput.value.trim()) {
+            alert('Сураныч, оюнчунун атын жазыңыз!');
+            return;
+        }
+
+        const newPlayer = {
+            id: Date.now(),
+            name: nameInput.value.trim(),
+            category: catInput.value,
+            scores: Array(currentRound).fill(0)
+        };
+
+        players.push(newPlayer);
+        nameInput.value = '';
+        saveToLocalStorage();
+        renderTable();
+    }
+
+    // Упайларды чектөө (0-36)
+    function validateScore(val) {
+        let score = parseInt(val) || 0;
+        if (score < 0) return 0;
+        if (score > 36) return 36;
+        return score;
+    }
+
+    // Упайларды убактылуу массивге алуу
+    function updateScore(playerId, roundIndex, value) {
+        const player = players.find(p => p.id === playerId);
+        if (player) {
+            player.scores[roundIndex] = validateScore(value);
+        }
+    }
+
+    // Кийинки раундга өтүү
+    function nextRound() {
+        if (players.length === 0) return;
+        
+        currentRound++;
+        players.forEach(p => {
+            if (p.scores.length < currentRound) {
+                p.scores.push(0);
+            }
+        });
+        
+        saveToLocalStorage();
+        renderTable();
+    }
+
+    // Таблицаны чийүү
+    function renderTable() {
+        const header = document.getElementById('tableHeader');
+        const list = document.getElementById('playerList');
+        
+        // 1. Header жаңыртуу
+        let headerHtml = `
+            <th class="w-16">#</th>
+            <th>Аты</th>
+            <th>Категория</th>
+        `;
+        for (let i = 1; i <= currentRound; i++) {
+            headerHtml += `<th>Раунд ${i}</th>`;
+        }
+        headerHtml += `<th class="bg-gray-100 font-bold">Жалпы</th>`;
+        header.innerHTML = headerHtml;
+
+        // 2. Оюнчуларды иреттөө (Рейтинг)
+        const sortedPlayers = [...players].sort((a, b) => {
+            const sumA = a.scores.reduce((a, b) => a + b, 0);
+            const sumB = b.scores.reduce((a, b) => a + b, 0);
+            return sumB - sumA;
+        });
+
+        // 3. Тизмени чийүү
+        list.innerHTML = '';
+        sortedPlayers.forEach((p, index) => {
+            const total = p.scores.reduce((a, b) => a + b, 0);
+            let row = `
+                <tr class="hover:bg-gray-50">
+                    <td class="font-bold text-gray-400">${index + 1}</td>
+                    <td class="font-semibold">${p.name}</td>
+                    <td><span class="category-badge cat-${p.category}">${p.category}</span></td>
+            `;
+
+            for (let i = 0; i < currentRound; i++) {
+                const scoreValue = p.scores[i] || 0;
+                row += `
+                    <td>
+                        <input type="number" 
+                               value="${scoreValue}" 
+                               onchange="updateScore(${p.id}, ${i}, this.value)"
+                               min="0" max="36"
+                               class="focus:ring-2 focus:ring-blue-500 outline-none">
+                    </td>
+                `;
+            }
+
+            row += `
+                    <td class="font-bold text-blue-600 bg-blue-50">${total}</td>
+                </tr>
+            `;
+            list.innerHTML += row;
+        });
+    }
+
+    function saveScores() {
+        saveToLocalStorage();
+        renderTable();
+        showToast("Маалыматтар сакталды!");
+    }
+
+    function saveToLocalStorage() {
+        localStorage.setItem('archery_players', JSON.stringify(players));
+        localStorage.setItem('archery_round', currentRound);
+    }
+
+    function resetData() {
+        if (confirm("Бардык маалыматтар өчүрүлөт. Ишенсеңизби?")) {
+            localStorage.clear();
+            players = [];
+            currentRound = 1;
+            renderTable();
+        }
+    }
+
+    function showToast(msg) {
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-5 right-5 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-opacity';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+    }
+
+    // Баштапкы жүктөө
+    window.onload = init;
+
+</script>
+
+</body>
+</html>
