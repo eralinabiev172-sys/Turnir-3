@@ -3,315 +3,429 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Жаа Атуу Турнири - Журнал</title>
+    <title>Жаа Атуу Турнири</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
-        
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f3f4f6;
-            color: #1f2937;
-        }
-
-        .journal-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        .table-container {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 600px;
-        }
-
-        th, td {
-            padding: 12px 16px;
-            text-align: left;
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        th {
-            background-color: #f9fafb;
-            font-weight: 600;
-            text-transform: uppercase;
-            font-size: 0.75rem;
-            letter-spacing: 0.05em;
-        }
-
-        input[type="number"] {
-            width: 60px;
-            padding: 4px 8px;
-            border: 1px solid #d1d5db;
-            border-radius: 4px;
-        }
-
-        .btn {
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            background-color: #2563eb;
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background-color: #1d4ed8;
-        }
-
-        .btn-success {
-            background-color: #10b981;
-            color: white;
-        }
-
-        .btn-success:hover {
-            background-color: #059669;
-        }
-
-        .category-badge {
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 0.75rem;
-            font-weight: bold;
-        }
-
-        .cat-A { background: #fee2e2; color: #991b1b; }
-        .cat-B { background: #fef3c7; color: #92400e; }
-        .cat-C { background: #d1fae5; color: #065f46; }
-        .cat-D { background: #dbeafe; color: #1e40af; }
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .bracket-line { border-color: #cbd5e1; }
     </style>
 </head>
-<body>
+<body class="p-2 md:p-6">
 
-<div class="journal-container">
-    <header class="mb-8 text-center sm:text-left">
-        <h1 class="text-3xl font-bold text-gray-900">🎯 Жаа Атуу Турнири</h1>
-        <p class="text-gray-500">Санариптик упай эсептөө журналы</p>
-    </header>
+    <div class="max-w-5xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+        <!-- Header -->
+        <header class="bg-indigo-700 text-white p-6 text-center">
+            <h1 class="text-2xl md:text-3xl font-bold uppercase tracking-wider">Жаа Атуу Турнири</h1>
+            <p class="text-indigo-200 mt-2">Журнал, Рейтинг жана Плей-офф системасы</p>
+        </header>
 
-    <!-- Оюнчу кошуу формасы -->
-    <div class="bg-white p-6 rounded-xl shadow-sm mb-8">
-        <h2 class="text-xl font-semibold mb-4">Жаңы оюнчу кошуу</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Аты</label>
-                <input type="text" id="playerName" placeholder="Мисалы: Алмаз" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+        <!-- Navigation Tabs -->
+        <nav class="flex border-b overflow-x-auto bg-gray-50">
+            <button onclick="showTab('players-tab')" class="tab-btn px-6 py-4 font-semibold text-gray-600 hover:bg-gray-100 border-b-2 border-transparent" id="tab-players">Оюнчулар</button>
+            <button onclick="showTab('journal-tab')" class="tab-btn px-6 py-4 font-semibold text-gray-600 hover:bg-gray-100 border-b-2 border-transparent" id="tab-journal">Журнал</button>
+            <button onclick="showTab('rating-tab')" class="tab-btn px-6 py-4 font-semibold text-gray-600 hover:bg-gray-100 border-b-2 border-transparent" id="tab-rating">Рейтинг</button>
+            <button onclick="showTab('playoff-tab')" class="tab-btn px-6 py-4 font-semibold text-gray-600 hover:bg-gray-100 border-b-2 border-transparent" id="tab-playoff">Плей-офф</button>
+        </nav>
+
+        <div class="p-4 md:p-8">
+            
+            <!-- Tab: Players -->
+            <div id="players-tab" class="tab-content">
+                <div class="mb-8 bg-blue-50 p-4 rounded-lg border border-blue-100">
+                    <h2 class="text-xl font-bold mb-4 text-blue-800">Жаңы оюнчу кошуу</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <input type="text" id="player-name" placeholder="Оюнчунун аты" class="p-3 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
+                        <select id="player-category" class="p-3 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none">
+                            <option value="A">Категория A</option>
+                            <option value="B">Категория B</option>
+                            <option value="C">Категория C</option>
+                            <option value="D">Категория D</option>
+                        </select>
+                        <button onclick="addPlayer()" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition">Кошуу</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700 uppercase text-sm">
+                                <th class="p-4 border">ID</th>
+                                <th class="p-4 border">Аты-жөнү</th>
+                                <th class="p-4 border">Категория</th>
+                                <th class="p-4 border text-center">Аракет</th>
+                            </tr>
+                        </thead>
+                        <tbody id="players-list"></tbody>
+                    </table>
+                </div>
             </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700">Категория</label>
-                <select id="playerCategory" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
-                    <option value="A">A</option>
-                    <option value="B">B</option>
-                    <option value="C">C</option>
-                    <option value="D">D</option>
-                </select>
+
+            <!-- Tab: Journal -->
+            <div id="journal-tab" class="tab-content">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                    <h2 class="text-2xl font-bold text-gray-800">Турнир Журналы</h2>
+                    <button onclick="addNewRound()" class="bg-green-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-green-700 transition">Жаңы Раунд кошуу</button>
+                </div>
+                
+                <div id="journal-container" class="space-y-8">
+                    <!-- Rounds will be injected here -->
+                </div>
             </div>
-            <div class="flex items-end">
-                <button onclick="addPlayer()" class="btn btn-primary w-full">Кошуу</button>
+
+            <!-- Tab: Rating -->
+            <div id="rating-tab" class="tab-content">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">Жалпы Рейтинг</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse rounded-lg overflow-hidden shadow-sm">
+                        <thead>
+                            <tr class="bg-indigo-600 text-white uppercase text-sm">
+                                <th class="p-4 border">Орун</th>
+                                <th class="p-4 border">Оюнчу</th>
+                                <th class="p-4 border">Категория</th>
+                                <th class="p-4 border">Раунддар</th>
+                                <th class="p-4 border font-bold">Жалпы Упай</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rating-list"></tbody>
+                    </table>
+                </div>
+                <div class="mt-8 text-center">
+                    <button onclick="startPlayoff()" class="bg-red-600 text-white text-xl font-bold py-4 px-10 rounded-full hover:bg-red-700 shadow-lg transform hover:scale-105 transition">Плей-офф баштоо (Крест)</button>
+                </div>
             </div>
+
+            <!-- Tab: Playoff -->
+            <div id="playoff-tab" class="tab-content">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">Плей-офф Сеткасы</h2>
+                <div id="playoff-container" class="overflow-x-auto pb-8">
+                    <!-- Playoff brackets will be injected here -->
+                </div>
+                <div id="winner-announcement" class="mt-8 text-center hidden">
+                    <div class="bg-yellow-100 border-2 border-yellow-400 p-6 rounded-2xl inline-block">
+                        <h3 class="text-3xl font-black text-yellow-700 uppercase mb-2">🏆 Чемпион 🏆</h3>
+                        <p id="champion-name" class="text-4xl font-bold text-gray-900"></p>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 
-    <!-- Башкаруу баскычтары -->
-    <div class="flex flex-wrap gap-4 mb-4 justify-between items-center">
-        <h2 class="text-xl font-semibold">Турнирдик таблица</h2>
-        <div class="flex gap-2">
-            <button onclick="saveScores()" class="btn btn-success text-sm">Упайларды сактоо</button>
-            <button onclick="nextRound()" class="btn btn-primary text-sm">Кийинки раунд</button>
-            <button onclick="resetData()" class="bg-red-100 text-red-600 px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-200">Тазалоо</button>
-        </div>
-    </div>
+    <!-- Feedback UI -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-xl opacity-0 transition-opacity pointer-events-none"></div>
 
-    <!-- Журнал таблицасы -->
-    <div class="table-container">
-        <table id="journalTable">
-            <thead>
-                <tr id="tableHeader">
-                    <th>Рейтинг</th>
-                    <th>Аты</th>
-                    <th>Категория</th>
-                    <!-- Раунддар бул жерге кошулат -->
-                    <th class="bg-gray-100 font-bold">Жалпы упай</th>
-                </tr>
-            </thead>
-            <tbody id="playerList">
-                <!-- Оюнчулар бул жерге кошулат -->
-            </tbody>
-        </table>
-    </div>
+    <script>
+        // State Management
+        let players = JSON.parse(localStorage.getItem('archery_players')) || [];
+        let rounds = JSON.parse(localStorage.getItem('archery_rounds')) || []; // [{id: 1, scores: {playerId: score}}]
+        let playoffData = JSON.parse(localStorage.getItem('archery_playoff')) || null;
 
-    <div class="mt-4 text-sm text-gray-500 italic">
-        * Упайлар 0дон 36га чейинки диапазондо кабыл алынат. Сактоо баскычын басууну унутпаңыз.
-    </div>
-</div>
-
-<script>
-    let players = JSON.parse(localStorage.getItem('archery_players')) || [];
-    let currentRound = parseInt(localStorage.getItem('archery_round')) || 1;
-
-    // Маалыматтарды жүктөө
-    function init() {
-        renderTable();
-    }
-
-    // Оюнчу кошуу
-    function addPlayer() {
-        const nameInput = document.getElementById('playerName');
-        const catInput = document.getElementById('playerCategory');
-
-        if (!nameInput.value.trim()) {
-            alert('Сураныч, оюнчунун атын жазыңыз!');
-            return;
-        }
-
-        const newPlayer = {
-            id: Date.now(),
-            name: nameInput.value.trim(),
-            category: catInput.value,
-            scores: Array(currentRound).fill(0)
+        // Initialize
+        window.onload = () => {
+            showTab('players-tab');
+            renderPlayers();
+            renderJournal();
+            renderRating();
+            if (playoffData) renderPlayoff();
         };
 
-        players.push(newPlayer);
-        nameInput.value = '';
-        saveToLocalStorage();
-        renderTable();
-    }
-
-    // Упайларды чектөө (0-36)
-    function validateScore(val) {
-        let score = parseInt(val) || 0;
-        if (score < 0) return 0;
-        if (score > 36) return 36;
-        return score;
-    }
-
-    // Упайларды убактылуу массивге алуу
-    function updateScore(playerId, roundIndex, value) {
-        const player = players.find(p => p.id === playerId);
-        if (player) {
-            player.scores[roundIndex] = validateScore(value);
+        function saveData() {
+            localStorage.setItem('archery_players', JSON.stringify(players));
+            localStorage.setItem('archery_rounds', JSON.stringify(rounds));
+            localStorage.setItem('archery_playoff', JSON.stringify(playoffData));
         }
-    }
 
-    // Кийинки раундга өтүү
-    function nextRound() {
-        if (players.length === 0) return;
-        
-        currentRound++;
-        players.forEach(p => {
-            if (p.scores.length < currentRound) {
-                p.scores.push(0);
-            }
-        });
-        
-        saveToLocalStorage();
-        renderTable();
-    }
-
-    // Таблицаны чийүү
-    function renderTable() {
-        const header = document.getElementById('tableHeader');
-        const list = document.getElementById('playerList');
-        
-        // 1. Header жаңыртуу
-        let headerHtml = `
-            <th class="w-16">#</th>
-            <th>Аты</th>
-            <th>Категория</th>
-        `;
-        for (let i = 1; i <= currentRound; i++) {
-            headerHtml += `<th>Раунд ${i}</th>`;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.add('opacity-100');
+            setTimeout(() => t.classList.remove('opacity-100'), 3000);
         }
-        headerHtml += `<th class="bg-gray-100 font-bold">Жалпы</th>`;
-        header.innerHTML = headerHtml;
 
-        // 2. Оюнчуларды иреттөө (Рейтинг)
-        const sortedPlayers = [...players].sort((a, b) => {
-            const sumA = a.scores.reduce((a, b) => a + b, 0);
-            const sumB = b.scores.reduce((a, b) => a + b, 0);
-            return sumB - sumA;
-        });
+        // --- Players Logic ---
+        function addPlayer() {
+            const name = document.getElementById('player-name').value.trim();
+            const cat = document.getElementById('player-category').value;
+            if (!name) return showToast("Атын жазыңыз!");
 
-        // 3. Тизмени чийүү
-        list.innerHTML = '';
-        sortedPlayers.forEach((p, index) => {
-            const total = p.scores.reduce((a, b) => a + b, 0);
-            let row = `
-                <tr class="hover:bg-gray-50">
-                    <td class="font-bold text-gray-400">${index + 1}</td>
-                    <td class="font-semibold">${p.name}</td>
-                    <td><span class="category-badge cat-${p.category}">${p.category}</span></td>
-            `;
+            players.push({
+                id: Date.now(),
+                name: name,
+                category: cat
+            });
+            document.getElementById('player-name').value = '';
+            saveData();
+            renderPlayers();
+            renderJournal();
+            showToast("Оюнчу кошулду");
+        }
 
-            for (let i = 0; i < currentRound; i++) {
-                const scoreValue = p.scores[i] || 0;
-                row += `
-                    <td>
-                        <input type="number" 
-                               value="${scoreValue}" 
-                               onchange="updateScore(${p.id}, ${i}, this.value)"
-                               min="0" max="36"
-                               class="focus:ring-2 focus:ring-blue-500 outline-none">
+        function deletePlayer(id) {
+            players = players.filter(p => p.id !== id);
+            saveData();
+            renderPlayers();
+            renderJournal();
+            renderRating();
+        }
+
+        function renderPlayers() {
+            const list = document.getElementById('players-list');
+            list.innerHTML = players.map((p, index) => `
+                <tr class="hover:bg-gray-50 border-b">
+                    <td class="p-4 text-gray-500">${index + 1}</td>
+                    <td class="p-4 font-semibold">${p.name}</td>
+                    <td class="p-4"><span class="bg-gray-200 px-2 py-1 rounded text-xs font-bold">${p.category}</span></td>
+                    <td class="p-4 text-center">
+                        <button onclick="deletePlayer(${p.id})" class="text-red-500 hover:text-red-700">Өчүрүү</button>
                     </td>
-                `;
+                </tr>
+            `).join('');
+        }
+
+        // --- Journal Logic ---
+        function addNewRound() {
+            if (players.length === 0) return showToast("Алгач оюнчуларды кошуңуз!");
+            const newRound = {
+                id: rounds.length + 1,
+                scores: {}
+            };
+            players.forEach(p => newRound.scores[p.id] = 0);
+            rounds.push(newRound);
+            saveData();
+            renderJournal();
+            showToast(`Раунд ${newRound.id} түзүлдү`);
+        }
+
+        function updateScore(roundIndex, playerId, val) {
+            let score = parseInt(val) || 0;
+            if (score < 0) score = 0;
+            if (score > 36) score = 36;
+            
+            rounds[roundIndex].scores[playerId] = score;
+            saveData();
+            renderRating();
+        }
+
+        function renderJournal() {
+            const container = document.getElementById('journal-container');
+            if (rounds.length === 0) {
+                container.innerHTML = `<p class="text-center text-gray-500 py-10">Азырынча раунддар жок. Жаңы раунд кошуңуз.</p>`;
+                return;
             }
 
-            row += `
-                    <td class="font-bold text-blue-600 bg-blue-50">${total}</td>
-                </tr>
-            `;
-            list.innerHTML += row;
-        });
-    }
-
-    function saveScores() {
-        saveToLocalStorage();
-        renderTable();
-        showToast("Маалыматтар сакталды!");
-    }
-
-    function saveToLocalStorage() {
-        localStorage.setItem('archery_players', JSON.stringify(players));
-        localStorage.setItem('archery_round', currentRound);
-    }
-
-    function resetData() {
-        if (confirm("Бардык маалыматтар өчүрүлөт. Ишенсеңизби?")) {
-            localStorage.clear();
-            players = [];
-            currentRound = 1;
-            renderTable();
+            container.innerHTML = rounds.map((round, rIdx) => `
+                <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                    <div class="bg-gray-800 text-white p-4 font-bold">Раунд ${round.id}</div>
+                    <div class="p-4 overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="text-left text-sm text-gray-500 border-b">
+                                    <th class="pb-2">Оюнчу</th>
+                                    <th class="pb-2">Категория</th>
+                                    <th class="pb-2 w-32">Упай (0-36)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${players.map(p => `
+                                    <tr class="border-b last:border-0">
+                                        <td class="py-3 font-medium">${p.name}</td>
+                                        <td class="py-3 text-sm text-gray-500">${p.category}</td>
+                                        <td class="py-3">
+                                            <input type="number" 
+                                                value="${round.scores[p.id] || 0}" 
+                                                onchange="updateScore(${rIdx}, ${p.id}, this.value)"
+                                                min="0" max="36"
+                                                class="w-20 p-2 border rounded focus:border-blue-500 outline-none">
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `).join('');
         }
-    }
 
-    function showToast(msg) {
-        const toast = document.createElement('div');
-        toast.className = 'fixed bottom-5 right-5 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-opacity';
-        toast.innerText = msg;
-        document.body.appendChild(toast);
-        setTimeout(() => toast.remove(), 2000);
-    }
+        // --- Rating Logic ---
+        function calculateTotal(playerId) {
+            return rounds.reduce((sum, round) => sum + (round.scores[playerId] || 0), 0);
+        }
 
-    // Баштапкы жүктөө
-    window.onload = init;
+        function renderRating() {
+            const sorted = [...players].sort((a, b) => calculateTotal(b.id) - calculateTotal(a.id));
+            const list = document.getElementById('rating-list');
+            list.innerHTML = sorted.map((p, idx) => `
+                <tr class="hover:bg-indigo-50 border-b">
+                    <td class="p-4 font-bold text-gray-400">${idx + 1}</td>
+                    <td class="p-4 font-bold text-gray-800">${p.name}</td>
+                    <td class="p-4">${p.category}</td>
+                    <td class="p-4 text-sm text-gray-500">${rounds.length} раунд</td>
+                    <td class="p-4 font-black text-indigo-700 text-lg">${calculateTotal(p.id)}</td>
+                </tr>
+            `).join('');
+        }
 
-</script>
+        // --- Playoff (Крест) Logic ---
+        function startPlayoff() {
+            if (players.length < 2) return showToast("Плей-офф үчүн жок дегенде 2 оюнчу керек!");
+            
+            // Sort by total score
+            const sorted = [...players].sort((a, b) => calculateTotal(b.id) - calculateTotal(a.id));
+            
+            // Build first round pairs: 1 vs last, 2 vs second-last...
+            const pairs = [];
+            let left = 0;
+            let right = sorted.length - 1;
+            
+            while(left < right) {
+                pairs.push({
+                    p1: { id: sorted[left].id, name: sorted[left].name, score: 0 },
+                    p2: { id: sorted[right].id, name: sorted[right].name, score: 0 },
+                    winnerId: null
+                });
+                left++;
+                right--;
+            }
+            
+            // If odd number of players, top player might get a "bye" or we handle it. 
+            // In typical tournament, usually power of 2. We'll stick to simple "pairs" as requested.
+            
+            playoffData = {
+                currentStage: 'Крест (Баштапкы)',
+                stages: [
+                    { name: '1/4 же 1/8 Финал', pairs: pairs }
+                ]
+            };
+            
+            saveData();
+            showTab('playoff-tab');
+            renderPlayoff();
+            showToast("Плей-офф түзүлдү!");
+        }
 
+        function updatePlayoffScore(stageIdx, pairIdx, playerKey, val) {
+            const score = parseInt(val) || 0;
+            const stage = playoffData.stages[stageIdx];
+            const pair = stage.pairs[pairIdx];
+            
+            pair[playerKey].score = score;
+            
+            // Determine winner of pair
+            if (pair.p1.score > pair.p2.score) pair.winnerId = pair.p1.id;
+            else if (pair.p2.score > pair.p1.score) pair.winnerId = pair.p2.id;
+            else pair.winnerId = null; // Draw handling (needs decision usually, but here just null)
+            
+            saveData();
+            checkAdvancement(stageIdx);
+        }
+
+        function checkAdvancement(stageIdx) {
+            const stage = playoffData.stages[stageIdx];
+            const allResolved = stage.pairs.every(p => p.winnerId !== null);
+            
+            if (allResolved && stage.pairs.length > 1) {
+                // If this button doesn't exist, we'll create it in render
+                renderPlayoff(); 
+            } else if (allResolved && stage.pairs.length === 1) {
+                const winner = stage.pairs[0].winnerId === stage.pairs[0].p1.id ? stage.pairs[0].p1 : stage.pairs[0].p2;
+                document.getElementById('winner-announcement').classList.remove('hidden');
+                document.getElementById('champion-name').innerText = winner.name;
+            }
+        }
+
+        function nextStage() {
+            const lastStage = playoffData.stages[playoffData.stages.length - 1];
+            const winners = lastStage.pairs.map(p => {
+                return p.winnerId === p.p1.id ? p.p1 : p.p2;
+            });
+            
+            const nextPairs = [];
+            for (let i = 0; i < winners.length; i += 2) {
+                if (winners[i+1]) {
+                    nextPairs.push({
+                        p1: { ...winners[i], score: 0 },
+                        p2: { ...winners[i+1], score: 0 },
+                        winnerId: null
+                    });
+                } else {
+                    // Bye handling
+                    nextPairs.push({
+                        p1: { ...winners[i], score: 0 },
+                        p2: { name: "БОШ", id: -1, score: 0 },
+                        winnerId: winners[i].id
+                    });
+                }
+            }
+            
+            let stageName = "Жарым Финал";
+            if (nextPairs.length === 1) stageName = "Финал";
+            if (nextPairs.length > 2) stageName = "Кийинки Этап";
+
+            playoffData.stages.push({
+                name: stageName,
+                pairs: nextPairs
+            });
+            
+            saveData();
+            renderPlayoff();
+        }
+
+        function renderPlayoff() {
+            const container = document.getElementById('playoff-container');
+            if (!playoffData) {
+                container.innerHTML = `<p class="text-center text-gray-500 py-10">Алгач рейтинг бөлүмүнөн плей-оффту баштаңыз.</p>`;
+                return;
+            }
+
+            let html = `<div class="flex gap-8 items-start min-w-max px-4">`;
+            
+            playoffData.stages.forEach((stage, sIdx) => {
+                html += `
+                <div class="w-72">
+                    <h3 class="bg-gray-100 text-center font-bold p-2 mb-4 rounded border">${stage.name}</h3>
+                    <div class="space-y-6">
+                        ${stage.pairs.map((pair, pIdx) => `
+                            <div class="bg-white border rounded shadow-sm overflow-hidden border-l-4 ${pair.winnerId ? 'border-l-green-500' : 'border-l-gray-300'}">
+                                <div class="p-2 flex justify-between items-center ${pair.winnerId === pair.p1.id ? 'bg-green-50' : ''}">
+                                    <span class="truncate pr-2 ${pair.winnerId === pair.p1.id ? 'font-bold' : ''}">${pair.p1.name}</span>
+                                    <input type="number" value="${pair.p1.score}" 
+                                        onchange="updatePlayoffScore(${sIdx}, ${pIdx}, 'p1', this.value)"
+                                        class="w-12 border rounded text-center p-1 text-sm">
+                                </div>
+                                <div class="p-2 border-t flex justify-between items-center ${pair.winnerId === pair.p2.id ? 'bg-green-50' : ''}">
+                                    <span class="truncate pr-2 ${pair.winnerId === pair.p2.id ? 'font-bold' : ''}">${pair.p2.name}</span>
+                                    <input type="number" value="${pair.p2.score}" 
+                                        onchange="updatePlayoffScore(${sIdx}, ${pIdx}, 'p2', this.value)"
+                                        class="w-12 border rounded text-center p-1 text-sm">
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    ${(sIdx === playoffData.stages.length - 1 && stage.pairs.length > 1 && stage.pairs.every(p => p.winnerId !== null)) ? 
+                        `<button onclick="nextStage()" class="mt-6 w-full bg-blue-600 text-white py-2 rounded font-bold hover:bg-blue-700">Кийинки этапка өтүү →</button>` : ''}
+                </div>`;
+            });
+            
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        // Tabs helper
+        function showTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('text-indigo-600', 'border-indigo-600'));
+            
+            document.getElementById(id).classList.add('active');
+            const btnId = 'tab-' + id.split('-')[0];
+            document.getElementById(btnId).classList.add('text-indigo-600', 'border-indigo-600');
+            
+            if(id === 'rating-tab') renderRating();
+            if(id === 'playoff-tab') renderPlayoff();
+        }
+
+    </script>
 </body>
 </html>
